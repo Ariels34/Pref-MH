@@ -1,6 +1,5 @@
-
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Optional
 
 
 @dataclass
@@ -14,40 +13,44 @@ class ModelConfig:
 
 @dataclass
 class ExperimentConfig:
+    """
+    Settings of the multi-condition text-generation experiment (Section 4.2 and
+    Appendix C.2 of the paper). The defaults below are exactly the settings used
+    for the reported results; run_experiment.py uses them as-is.
+    """
+
     # --- Model assignments ---
+    # The same Llama model is the base distribution p_0, the judge, and the
+    # held-out evaluator (with distinct prompts for the three roles).
     # If judge_model / eval_model are None, they reuse the base_model.
     base_model: ModelConfig = field(default_factory=ModelConfig)
     judge_model: Optional[ModelConfig] = None    # None -> reuse base_model
     eval_model: Optional[ModelConfig] = None     # None -> reuse base_model
 
     # --- Proposal mechanism ---
-    # "independent"     — always refresh from p_0
-    # "refresh_suffix"  — with prob refresh_probability, refresh from p_0;
-    #                     otherwise keep a random prefix and regenerate suffix
+    # With probability refresh_probability, draw a fresh opening from p_0.
+    # Otherwise sample a cut point k uniformly from {0, ..., global_cut_t}
+    # (independent of the current length), keep the prefix before k, and
+    # regenerate the suffix. A cut beyond the end of the current text is a no-op.
     proposal_type: str = "refresh_suffix"
     refresh_probability: float = 0.10
-
-    # Fraction of the current response to KEEP before regenerating the suffix.
-    min_prefix_fraction: float = 0.20
-    max_prefix_fraction: float = 0.80
+    cut_selection: str = "global_uniform"
+    global_cut_t: int = 192
 
     # --- MCMC ---
-    mcmc_steps: int = 200
+    mcmc_steps: int = 300
     burn_in: int = 50
-    thinning: int = 5
+    thinning: int = 1
     temperature: float = 0.9
-    pairwise_num_votes: int = 1
+    pairwise_num_votes: int = 3     # N, judge queries per proposal and property
 
-    # --- Absolute-score baselines ---
-    score_scale: int = 10
-    beta_values: List[float] = field(
-        default_factory=lambda: [0.1, 0.5, 1.0, 2.0, 5.0]
-    )
-    beta_default: float = 1.0
+    # --- Pointwise-MH baselines ---
+    score_scale: int = 10           # judge rates 1..score_scale, divided by 10
+    beta_default: float = 1.0       # alpha = min(1, exp(beta * sum_i (s_i(x') - s_i(x))))
 
     # --- Evaluation ---
-    num_prompts: int = 50
-    num_eval_samples: int = 20
+    num_prompts: int = 50           # all scenario prompts in prompts.py
+    num_eval_samples: int = 50      # final states kept per chain (after burn-in)
 
     # --- Reproducibility ---
     seed: int = 42
@@ -59,65 +62,8 @@ class ExperimentConfig:
         "of a story. Do not add explanations, bullet points, titles, or meta-commentary."
     )
 
-    cut_selection: str = "current_length_fraction"
-    global_cut_t: Optional[int] = None
-
     def get_judge_model(self) -> ModelConfig:
         return self.judge_model if self.judge_model is not None else self.base_model
 
     def get_eval_model(self) -> ModelConfig:
         return self.eval_model if self.eval_model is not None else self.base_model
-
-
-# ---- Preset configurations ------------------------------------------------
-
-def small_test_config() -> ExperimentConfig:
-    """Tiny run for pipeline verification (~minutes on a single GPU)."""
-    return ExperimentConfig(
-        base_model=ModelConfig(
-            name="meta-llama/Llama-3.2-1B-Instruct",
-            dtype="float16",
-            max_new_tokens=160,
-        ),
-        proposal_type="refresh_suffix",
-        refresh_probability=0.10,
-        min_prefix_fraction=0.25,
-        max_prefix_fraction=0.75,
-        mcmc_steps=20,
-        burn_in=5,
-        thinning=3,
-        num_prompts=5,
-        num_eval_samples=5,
-        beta_values=[0.5, 1.0, 2.0],
-        beta_default=1.0,
-    )
-
-
-
-def single_gpu_config() -> ExperimentConfig:
-    """Moderate run, single model for everything (~hours on one GPU)."""
-    return ExperimentConfig(
-        base_model=ModelConfig(
-            name="meta-llama/Llama-3.1-8B-Instruct",
-            dtype="float16",
-            max_new_tokens=192,
-        ),
-        proposal_type="refresh_suffix",
-        refresh_probability=0.10,
-        cut_selection="global_uniform",
-        global_cut_t=192,
-        mcmc_steps=300,
-        burn_in=50,
-        thinning=1,
-        num_prompts=100,
-        num_eval_samples=50,
-        pairwise_num_votes=3,
-        system_prompt=(
-            "You are a fiction writer. Respond with only the requested opening paragraph "
-            "of a story. Do not add explanations, bullet points, titles, or meta-commentary."
-        ),
-        beta_values=[1.0],
-    )
-
-
-

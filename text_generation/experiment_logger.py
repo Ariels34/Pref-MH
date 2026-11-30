@@ -2,7 +2,7 @@ import json
 import os
 import sys
 import time
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 from samplers import MCMCTrace
 from evaluation import EvalResult
@@ -163,7 +163,6 @@ class ExperimentLogger:
                     "elevated": r.elevated,
                     "gothic": r.gothic,
                     "dialogue": r.dialogue,
-                    "length": r.conciseness,
                 }
                 for r in results
             ]
@@ -176,8 +175,8 @@ class ExperimentLogger:
     # ------------------------------------------------------------------
     # Save pairwise evaluation
     # ------------------------------------------------------------------
-    def save_pairwise_results(self, pairwise_results: dict, rankings: dict):
-        """Save pairwise comparison results and rankings."""
+    def save_pairwise_results(self, pairwise_results: dict, bt_scores: dict):
+        """Save the raw pairwise comparisons and the fitted Bradley-Terry scores."""
         pairwise_data = {}
         for criterion, results in pairwise_results.items():
             pairwise_data[criterion] = [
@@ -197,89 +196,7 @@ class ExperimentLogger:
             json.dump(pairwise_data, f, indent=2, ensure_ascii=False)
         print(f"  Saved pairwise comparisons to {path}")
 
-        rankings_data = {}
-        for criterion, ranking in rankings.items():
-            rankings_data[criterion] = {
-                "bt_scores": ranking.scores,
-                "ranks": ranking.ranks,
-                "win_matrix": ranking.win_matrix,
-                "n_comparisons": ranking.n_comparisons,
-                "p_values": {
-                    f"{a}_gt_{b}": p
-                    for (a, b), p in ranking.p_values.items()
-                },
-            }
-
-        path = os.path.join(self.output_dir, "rankings.json")
+        path = os.path.join(self.output_dir, "bt_scores.json")
         with open(path, "w", encoding="utf-8") as f:
-            json.dump(rankings_data, f, indent=2, ensure_ascii=False)
-        print(f"  Saved rankings to {path}")
-
-    # ------------------------------------------------------------------
-    # Save experiment summary
-    # ------------------------------------------------------------------
-    def save_summary(self, config_dict: dict, metrics: dict):
-        """Save config + metrics as the main results file."""
-        elapsed = time.time() - self.start_time
-
-        output = {
-            "total_time_seconds": elapsed,
-            "total_time_human": f"{elapsed / 60:.1f} minutes",
-            "config": config_dict,
-            "metrics": metrics,
-        }
-        path = os.path.join(self.output_dir, "experiment_summary.json")
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(output, f, indent=2, ensure_ascii=False)
-        print(f"  Saved experiment summary to {path}")
-
-    # ------------------------------------------------------------------
-    # Load saved samples (for re-evaluation)
-    # ------------------------------------------------------------------
-    @staticmethod
-    def load_collected_samples(
-        samples_dir: str, method_name: str
-    ) -> Tuple[List[str], List[List[str]]]:
-        """
-        Load previously saved collected samples.
-        Returns (prompts, samples_per_prompt).
-        """
-        path = os.path.join(samples_dir, f"{method_name}.json")
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-
-        prompts = [d["prompt"] for d in data]
-        samples = [d["responses"] for d in data]
-        return prompts, samples
-
-    @staticmethod
-    def load_all_collected_samples(
-        samples_dir: str,
-    ) -> Dict[str, Tuple[List[str], List[List[str]]]]:
-        """
-        Load all saved method samples from a previous run.
-        Returns {method_name: (prompts, samples_per_prompt)}.
-        """
-        result = {}
-
-        for fname in os.listdir(samples_dir):
-            if fname.endswith(".json") and fname not in (
-                "prompts.json",
-                "initial_samples.json",
-                "base_p0_samples.json",
-            ):
-                method = fname.replace(".json", "")
-                prompts, samples = ExperimentLogger.load_collected_samples(
-                    samples_dir, method
-                )
-                result[method] = (prompts, samples)
-
-        base_path = os.path.join(samples_dir, "base_p0_samples.json")
-        if os.path.exists(base_path):
-            with open(base_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            prompts = [d["prompt"] for d in data]
-            samples = [d["responses"] for d in data]
-            result["base_p0"] = (prompts, samples)
-
-        return result
+            json.dump(bt_scores, f, indent=2, ensure_ascii=False)
+        print(f"  Saved Bradley-Terry scores to {path}")

@@ -1,3 +1,9 @@
+"""
+Figure 3 of the paper: radar plot of the pointwise scores and Bradley-Terry
+coefficients, each min-max normalized across methods for visualization.
+
+    python plot_literary_eval.py --results results/experiment_results.json
+"""
 import argparse
 import json
 from pathlib import Path
@@ -15,7 +21,6 @@ METHOD_ORDER = [
     "absolute_separate",
     "pairwise_joint",
     "absolute_joint",
-    "pairwise_tournament",
     "base_p0",
 ]
 
@@ -24,7 +29,6 @@ METHOD_LABELS = {
     "absolute_separate": "Pointwise-MH (sep.)",
     "pairwise_joint": "Pref-MH (joint)",
     "absolute_joint": "Pointwise-MH (joint)",
-    "pairwise_tournament": "Pairwise tourn.",
     "base_p0": "Base $p_0$",
 }
 
@@ -34,7 +38,6 @@ METHOD_COLORS = {
     "absolute_separate": "#d62728",    # red
     "pairwise_joint": "#2ca02c",       # green
     "absolute_joint": "#9467bd",       # purple
-    "pairwise_tournament": "#ff7f0e",  # orange
     "base_p0": "#4d4d4d",              # dark gray
 }
 
@@ -405,7 +408,7 @@ def main():
     parser.add_argument(
         "--results",
         type=str,
-        required=True,
+        default="results/experiment_results.json",
         help="Path to experiment_results.json",
     )
 
@@ -428,7 +431,7 @@ def main():
 
     if args.out is None:
         args.out = str(
-            Path(args.results).parent / "single_radar_neurips_clean.pdf"
+            Path(args.results).parent / "fig3_radar.pdf"
         )
 
     plot_single_radar(
