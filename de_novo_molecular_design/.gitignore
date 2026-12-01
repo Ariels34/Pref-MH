@@ -1,0 +1,9 @@
+MARS/runs/
+MARS/data/chembl.txt
+MARS/data/kinase.tsv
+MARS/data/vocab_*/
+MARS/estimator/scorer/kinase_rf/
+__pycache__/
+*.pyc
+vllm.log
+vllm.pid
