@@ -1,0 +1,8 @@
+files/
+files_pointwise/
+files3_best_of_N/
+eval_results/
+eval_cache/
+__pycache__/
+*.pdf
+*.png

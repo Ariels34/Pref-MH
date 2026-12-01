@@ -63,7 +63,8 @@ from PIL import Image
 from tqdm.auto import tqdm
 
 # ==============================================================================
-# CONFIG — edit the arm paths to match your machine
+# CONFIG — arm folders are relative to --root. The defaults are the output
+# folders the generation scripts write when run from this directory.
 # ==============================================================================
 
 GENERATOR_PROMPT = (
@@ -113,13 +114,14 @@ class Arm:
 # Palette validated for lightness band, chroma floor, protan/deutan/tritan
 # separation (worst dE 16.7, target >=12) and >=3:1 contrast on a light surface.
 ARMS = [
-    Arm("base", "Base model", "terrarium_butterfly_bestofN_sdxl_turbo",
+    Arm("base", "Base model", "files3_best_of_N/terrarium_butterfly_bestofN_sdxl_turbo",
         "prior_*.png", "iid", "#0072B2"),
-    Arm("pointwise_mh", "Pointwise-MH", "terrarium_butterfly_pointwise_mh_sdxl_turbo_joint",
+    Arm("pointwise_mh", "Pointwise-MH",
+        "files_pointwise/terrarium_butterfly_pointwise_mh_sdxl_turbo_joint",
         "state_step_*.png", "chain", "#D55E00"),
-    Arm("pref_mh", "Pref-MH", "terrarium_butterfly_pref_mcmc_sdxl_turbo_joint",
+    Arm("pref_mh", "Pref-MH", "files/terrarium_butterfly_pref_mcmc_sdxl_turbo_joint",
         "state_step_*.png", "chain", "#009E73"),
-    Arm("best_of_n", "Best-of-N", "terrarium_butterfly_bestofN_sdxl_turbo",
+    Arm("best_of_n", "Best-of-N", "files3_best_of_N/terrarium_butterfly_bestofN_sdxl_turbo",
         "winner_group_*.png", "iid", "#C26A9B", enabled=False),
 ]
 
@@ -1267,7 +1269,8 @@ def write_tables(summaries, arms, comparisons, out_dir, view, strict, crit):
 
     lines = [
         f"# Terrarium element-compliance results ({view} view, "
-        f"{'strict' if strict else 'loose'} criterion, τ={DEFAULT_THRESHOLD})",
+        f"{'strict' if strict else 'loose'} criterion, "
+        f"τ={next(iter(summaries.values()))['threshold']})",
         "",
         "| Method | n steps | n unique | " + " | ".join(headers) +
         " | Mean #elem | CLIPScore | Aesth v2 | Aesth v2.5 | Vendi(run) | Distinct |",

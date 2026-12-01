@@ -1,0 +1,12 @@
+torch>=2.6
+transformers
+diffusers
+accelerate
+huggingface_hub
+aesthetic-predictor-v2-5
+pillow
+numpy
+scipy
+matplotlib
+tqdm
+ipython
