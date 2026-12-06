@@ -1,0 +1,12 @@
+outputs/
+bench/
+eval_results/
+results_*.md
+results_*.csv
+results_*.tex
+beta_sweep*.csv
+pool_logs/
+jobs_*.txt
+__pycache__/
+*.pyc
+vllm*.log
