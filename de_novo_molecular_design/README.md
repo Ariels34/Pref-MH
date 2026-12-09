@@ -15,8 +15,8 @@ LLM judges, and the run/evaluation scripts.
 
 | File | Purpose |
 |---|---|
-| `MARS/sampler_pref_mh.py` | Pref-MH sampler: accepts with $\min\{1, r_0 \cdot K/(N-K+1)\}$ |
-| `MARS/sampler_pointwise_mh.py` | Pointwise-MH: accepts with $\min\{1, r_0 \cdot (s'/s)^{\beta}\}$ |
+| `MARS/sampler_pref_mh.py` | Pref-MH sampler: accepts with $\min\lbrace 1, r_0 \cdot K/(N-K+1)\rbrace$ |
+| `MARS/sampler_pointwise_mh.py` | Pointwise-MH: accepts with $\min\lbrace 1, r_0 \cdot (s'/s)^{\beta}\rbrace$ |
 | `MARS/judges/` | the judges: `llm.py` (pairwise), `pointwise.py` (1-10 rating), `prompts.py`, plus `oracle.py` / `mock.py` for testing without a GPU |
 | `MARS/scripts/serve_vllm.sh` | serves the judge model with vLLM |
 | `MARS/scripts/run_all.sh` | end-to-end driver: start vLLM, run every method, aggregate, stop vLLM |

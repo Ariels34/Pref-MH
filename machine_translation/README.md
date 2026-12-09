@@ -8,9 +8,9 @@ the accept/reject decision. It produces **Table 3**.
 
 | Method | Acceptance probability | Quality signal |
 |---|---|---|
-| QUEST | $\min\{1, \tfrac{n}{n'}\exp((r' - r)/\beta)\}$ | CometKiwi-XL, used numerically |
-| Pref-MH | $\min\{1, \tfrac{n}{n'}\cdot\tfrac{K}{N-K+1}\}$ | $N=5$ pairwise LLM judgments |
-| Pointwise-MH | $\min\{1, \tfrac{n}{n'}\exp((s' - s)/\beta_J)\}$ | mean of 5 LLM ratings, 1-10 |
+| QUEST | $\min\lbrace 1, \tfrac{n}{n'}\exp((r' - r)/\beta)\rbrace$ | CometKiwi-XL, used numerically |
+| Pref-MH | $\min\lbrace 1, \tfrac{n}{n'}\cdot\tfrac{K}{N-K+1}\rbrace$ | $N=5$ pairwise LLM judgments |
+| Pointwise-MH | $\min\lbrace 1, \tfrac{n}{n'}\exp((s' - s)/\beta_J)\rbrace$ | mean of 5 LLM ratings, 1-10 |
 
 $n$, $n'$ are the token lengths of the current and proposed translation;
 $n/n'$ is QUEST's exact Hastings correction under the suffix proposal. The runs
@@ -106,7 +106,7 @@ python wmt_quest_pointwise_mh.py --llm custom \
 ```
 
 QUEST needs no judge server, and each $\beta$ ran as a single job over the whole
-test set. Repeat for $\beta \in \{0.01, 0.02, 0.05, 0.1, 0.2, 0.5\}$:
+test set. Repeat for $\beta \in \lbrace 0.01, 0.02, 0.05, 0.1, 0.2, 0.5\rbrace$:
 
 ```bash
 python wmt_quest_baseline.py --llm custom \
@@ -148,7 +148,7 @@ significance analysis, and the `.csv` records which directory each row came from
 |---|---|
 | Data | WMT23 test sets (`haoranxu/WMT23-Test`), 549 paired sentences DE→EN and 557 EN→DE |
 | Base model $p_0$ | `Unbabel/TowerInstruct-7B-v0.2`, temperature 0.8, at most 256 new tokens |
-| Proposal | QUEST suffix regeneration: sample $i \sim \mathrm{Unif}\{0,\dots,n-1\}$, keep the prefix, regenerate the suffix |
+| Proposal | QUEST suffix regeneration: sample $i \sim \mathrm{Unif}\lbrace 0,\dots,n-1\rbrace$, keep the prefix, regenerate the suffix |
 | QE signal | `Unbabel/wmt23-cometkiwi-da-xl`, reference-free; shown to the LLM judges as well, so all three methods see the same information |
 | Judge | `Qwen/Qwen2.5-32B-Instruct`, served with vLLM, reasoning enabled with a 256-token budget, never shown the human reference |
 | Chains | initialised with an ancestral sample from $p_0$, 128 steps, seed 0 |

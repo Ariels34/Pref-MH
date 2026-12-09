@@ -45,7 +45,7 @@ the model at once. Lower them if you run out of GPU memory.
 | Base model $p_0$, judge, and held-out evaluator | `meta-llama/Llama-3.1-8B-Instruct` (float16), with a different prompt for each role |
 | Scenario prompts | 50 ([`prompts.py`](prompts.py)) |
 | Generation | at most 192 new tokens, temperature 0.9, neutral system prompt that does not mention the target properties |
-| Proposal | with probability 0.10, a fresh draw from $p_0$; otherwise a cut point $k \sim \mathrm{Unif}\{0,\dots,192\}$, keep the prefix and regenerate the suffix. A cut beyond the end of the current text leaves it unchanged |
+| Proposal | with probability 0.10, a fresh draw from $p_0$; otherwise a cut point $k \sim \mathrm{Unif}\lbrace 0,\dots,192\rbrace$, keep the prefix and regenerate the suffix. A cut beyond the end of the current text leaves it unchanged |
 | Chains | one per prompt and method, started from a direct sample of $p_0$, 300 steps, first 50 discarded as burn-in, final 50 states kept, no thinning |
 | Pref-MH | $N = 3$ votes per judge and proposal |
 | Pointwise-MH | judge rates 1-10, divided by 10; $\beta = 1$ |
@@ -56,10 +56,10 @@ the model at once. Lower them if you run out of GPU memory.
 | Paper name | Key in the output files | Acceptance probability |
 |---|---|---|
 | Base LLM | `base_p0` | none: 5 independent draws from $p_0$ per prompt |
-| Pointwise-MH (sep.) | `absolute_separate` | $\min\{1, \exp(\sum_{i=1}^3 s_i(x') - s_i(x))\}$, one rating judge per property |
-| Pointwise-MH (joint) | `absolute_joint` | $\min\{1, \exp(s(x') - s(x))\}$, one rating judge for all three properties |
-| Pref-MH (joint) | `pairwise_joint` | $\min\{1, K/(N-K+1)\}$, one pairwise judge for all three properties |
-| Pref-MH (sep.) | `pairwise_separate` | $\min\{1, \prod_{i=1}^3 K_i/(N-K_i+1)\}$, one pairwise judge per property |
+| Pointwise-MH (sep.) | `absolute_separate` | $\min\lbrace 1, \exp(\sum_{i=1}^3 s_i(x') - s_i(x))\rbrace$, one rating judge per property |
+| Pointwise-MH (joint) | `absolute_joint` | $\min\lbrace 1, \exp(s(x') - s(x))\rbrace$, one rating judge for all three properties |
+| Pref-MH (joint) | `pairwise_joint` | $\min\lbrace 1, K/(N-K+1)\rbrace$, one pairwise judge for all three properties |
+| Pref-MH (sep.) | `pairwise_separate` | $\min\lbrace 1, \prod_{i=1}^3 K_i/(N-K_i+1)\rbrace$, one pairwise judge per property |
 
 The proposal and base-model factors cancel, so acceptance depends only on the judges.
 

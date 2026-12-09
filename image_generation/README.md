@@ -54,10 +54,10 @@ images that the Pref-MH script draws from the base model.
 | Base model | `stabilityai/sdxl-turbo`, 512×512, 2 denoising steps, guidance scale 0 |
 | Prompt | *A macro photograph of a glass terrarium interior: a bright orange salamander climbing on a piece of grey driftwood, a small turquoise butterfly flying in the terrarium, and a red mushroom with white spots growing at the base near soil.* |
 | State | the latent noise tensor $z$, with base distribution $p_0 = \mathcal{N}(0, I)$ |
-| Proposal | $0.6$ local pCN move ($\beta = 0.08$) + $0.3$ wide pCN move ($\beta = 0.25$) + $0.1$ fresh draw from $\mathcal{N}(0, I)$, where pCN is $z' = \sqrt{1-\beta^2}\,z + \beta\xi$. Each part is reversible with respect to $p_0$, so $r_0 = 1$ |
+| Proposal | $0.6$ local pCN move ($\beta = 0.08$) + $0.3$ wide pCN move ($\beta = 0.25$) + $0.1$ fresh draw from $\mathcal{N}(0, I)$, where pCN is $z' = \sqrt{1-\beta^2} z + \beta\xi$. Each part is reversible with respect to $p_0$, so $r_0 = 1$ |
 | Judges | `Qwen/Qwen3-VL-8B-Instruct`, one prompt per property |
-| Pref-MH | $N = 9$ votes per judge and proposal, candidate order randomized; accept with $\min\{1, \prod_{i=1}^3 K_i/(N-K_i+1)\}$ |
-| Pointwise-MH | each judge rates 0-10, divided by 10; accept with $\min\{1, \exp(\sum_{i=1}^3 s_i(z') - s_i(z))\}$ |
+| Pref-MH | $N = 9$ votes per judge and proposal, candidate order randomized; accept with $\min\lbrace 1, \prod_{i=1}^3 K_i/(N-K_i+1)\rbrace$ |
+| Pointwise-MH | each judge rates 0-10, divided by 10; accept with $\min\lbrace 1, \exp(\sum_{i=1}^3 s_i(z') - s_i(z))\rbrace$ |
 | Chains | 3000 steps, one image saved per step (`state_step_*.png`) |
 | Base | 3000 independent draws from $p_0$ with the same prompt (`prior_*.png`) |
 | Seed | 42 |

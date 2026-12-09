@@ -13,7 +13,7 @@ We further show that, for a fixed proposal kernel and budget, **Pref-MH** is opt
 
 With a proposal $x' \sim q(\cdot\mid x)$ and $K$ of $N$ judge votes favouring it, Pref-MH accepts with
 
-$$\alpha_N(x, x'; K) = \min\Big\{1,\; r_0(x,x')\,\frac{K}{N-K+1}\Big\}, \qquad r_0(x,x') = \frac{p_0(x')\,q(x\mid x')}{p_0(x)\,q(x'\mid x)}.$$
+$$\alpha_N(x, x'; K) = \min\Bigl\lbrace1, r_0(x,x') \frac{K}{N-K+1}\Bigr\rbrace, \qquad r_0(x,x') = \frac{p_0(x') q(x\mid x')}{p_0(x) q(x'\mid x)}.$$
 
 With $m$ independent judges, one factor $K_i/(N-K_i+1)$ is multiplied in per judge, so adding a
 condition means adding a judge. Every experiment below is an instance of this one rule; what
@@ -69,6 +69,3 @@ runs on a CPU; the other four need a GPU. Molecular design and machine translati
 judge locally with [vLLM](https://github.com/vllm-project/vllm) and the serving command is in
 the corresponding README; text and image generation load their models directly and need no
 server.
-
-Judge sampling is stochastic and GPU inference is not bit-for-bit reproducible across hardware
-and library versions, so a rerun will land close to the reported numbers rather than on them.
