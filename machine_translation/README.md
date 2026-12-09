@@ -8,15 +8,12 @@ the accept/reject decision. It produces **Table 3**.
 
 | Method | Acceptance probability | Quality signal |
 |---|---|---|
-| QUEST | $\min\lbrace 1, \tfrac{n}{n'}\exp((r' - r)/\beta)\rbrace$ | CometKiwi-XL, used numerically |
+| QUEST | $\min\lbrace 1, \tfrac{n}{n'}\exp((r' - r))\rbrace$ | CometKiwi-XL, used numerically |
 | Pref-MH | $\min\lbrace 1, \tfrac{n}{n'}\cdot\tfrac{K}{N-K+1}\rbrace$ | $N=5$ pairwise LLM judgments |
-| Pointwise-MH | $\min\lbrace 1, \tfrac{n}{n'}\exp((s' - s)/\beta_J)\rbrace$ | mean of 5 LLM ratings, 1-10 |
+| Pointwise-MH | $\min\lbrace 1, \tfrac{n}{n'}\exp((s' - s))\rbrace$ | mean of 5 LLM ratings, 1-10 |
 
 $n$, $n'$ are the token lengths of the current and proposed translation;
-$n/n'$ is QUEST's exact Hastings correction under the suffix proposal. The runs
-behind Table 3 used $\beta_J = 1$ (`--judge_beta`, its default), so Pointwise-MH
-accepts with $\exp(s' - s)$ as the paper states. Unlike QUEST's $\beta$, it is a
-free parameter Pref-MH does not have.
+$n/n'$ is QUEST's exact Hastings correction under the suffix proposal.
 
 ## Files
 
