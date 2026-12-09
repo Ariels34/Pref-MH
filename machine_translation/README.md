@@ -171,6 +171,3 @@ Pointwise-MH as 7 and QUEST as 1 job over the whole set, so each method's files
 describe a different slice. `global_dataset_size_after_limit` is 549 (DE→EN) for
 all of them, the evaluation pairs sentences by dataset index, and every row of
 Table 3 is computed on the same 549 / 557 paired sentences.
-
-LLM judging is sampled, not deterministic, so a rerun will give numbers close to
-Table 3 but not identical.

@@ -89,7 +89,3 @@ criterion (object present in any colour), statistics over distinct images only
 (the `unique` view), CLIPScore, the LAION aesthetic v2 score, Vendi diversity,
 and threshold sweeps. `--enable-best-of-n` adds the best-of-N arm (8 images).
 Run `python evaluate_terrarium_images.py --help` for all options.
-
-Diffusion sampling and LLM judging on GPUs are not bit-for-bit reproducible
-across hardware and library versions, so a rerun will give numbers close to
-those in the paper but not identical.

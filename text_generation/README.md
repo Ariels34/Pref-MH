@@ -78,9 +78,6 @@ pairwise evaluation, as in the original run. That criterion is not reported, so
 its scores are not saved. It is kept only so that the sequence of evaluator
 queries, and therefore the random draws, matches the run in the paper.
 
-LLM sampling on GPUs is not bit-for-bit reproducible across hardware and library
-versions, so a rerun will give numbers close to Table 1 but not identical.
-
 ## Outputs
 
 Everything is written to `--output-dir`:

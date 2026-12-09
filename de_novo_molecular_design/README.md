@@ -146,9 +146,6 @@ default of a flag that only applies to the `pointwise_gibbs` method; with
 
 MolSkill is used only for evaluation and is never visible to any sampler.
 
-LLM judging is not deterministic and runs at temperature 1.0, so a rerun will
-give numbers close to Table 2 but not identical.
-
 ## Other scripts
 
 Not used for the reported results, but kept because they were part of the work:
